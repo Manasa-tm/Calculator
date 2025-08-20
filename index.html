@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Calculator App</title>
+  <style>
+    body {
+      background: #1a1616;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    .calc-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      justify-content: flex-start;
+      align-items: center;
+    }
+    .display-area {
+      width: 30vw;
+      background: #dbdbdb;
+      text-align: right;
+      box-sizing: border-box;
+      padding-top: 52px;
+      padding-right: 30px;
+      padding-bottom: 10px;
+    }
+    .expression {
+      font-size: 2em;
+      color: #212121;
+      min-height: 60px;
+      margin-bottom: 5px;
+    }
+    .result {
+      font-size: 3.3em;
+      font-weight: bold;
+      color: #111;
+      min-height: 53px;
+    }
+    .buttons-area {
+      width: 100vw;
+      max-width: 400px;
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      justify-items: center;
+    }
+    .btn {
+      width: 82px;
+      height: 72px;
+      font-size: 2em;
+      border: none;
+      border-radius: 18px;
+      margin: 0;
+      cursor: pointer;
+      transition: background 0.2s;
+      background: #c5c5cb;
+      color: #010101;
+    }
+    .btn.operator, .btn.special {
+      background: #e69b06;
+      color: #000000;
+    }
+    .btn:active {
+      background: #000000;
+    }
+  </style>
+</head>
+<body>
+  <div class="calc-container">
+    <div class="display-area">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons-area">
+      <button class="btn special" onclick="clearDisplay()">C</button>
+      <button class="btn special" onclick="input('%')">%</button>
+      <button class="btn special" onclick="deleteLast()">DEL</button>
+      <button class="btn operator" onclick="input('/')">/</button>
+
+      <button class="btn" onclick="input('7')">7</button>
+      <button class="btn" onclick="input('8')">8</button>
+      <button class="btn" onclick="input('9')">9</button>
+      <button class="btn operator" onclick="input('*')">x</button>
+
+      <button class="btn" onclick="input('4')">4</button>
+      <button class="btn" onclick="input('5')">5</button>
+      <button class="btn" onclick="input('6')">6</button>
+      <button class="btn operator" onclick="input('-')">-</button>
+
+      <button class="btn" onclick="input('1')">1</button>
+      <button class="btn" onclick="input('2')">2</button>
+      <button class="btn" onclick="input('3')">3</button>
+      <button class="btn operator" onclick="input('+')">+</button>
+
+      <button class="btn" onclick="input('00')">00</button>
+      <button class="btn" onclick="input('0')">0</button>
+      <button class="btn" onclick="input('.')">.</button>
+      <button class="btn operator" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let expression = '';
+    let resultDisplayed = false;
+
+    function updateDisplay() {
+      document.getElementById('expression').innerText = expression;
+      document.getElementById('result').innerText = resultDisplayed ? expression : (expression ? '' : '0');
+    }
+
+    function input(val) {
+      if (resultDisplayed) {
+        if ('+-*/%'.includes(val)) {
+          resultDisplayed = false;
+        } else {
+          expression = '';
+          resultDisplayed = false;
+        }
+      }
+      expression += val;
+      updateDisplay();
+    }
+
+    function clearDisplay() {
+      expression = '';
+      resultDisplayed = false;
+      updateDisplay();
+    }
+
+    function deleteLast() {
+      if (expression.length > 0) {
+        expression = expression.slice(0, -1);
+        resultDisplayed = false;
+        updateDisplay();
+      }
+    }
+
+    function calculate() {
+      try {
+        let evalExpr = expression.replace(/x/g, '*');
+        let result = eval(evalExpr);
+        expression += '\n' + result;
+        document.getElementById('result').innerText = result;
+        document.getElementById('expression').innerText = expression.split('\n')[0];
+        expression = result.toString();
+        resultDisplayed = true;
+      } catch {
+        document.getElementById('result').innerText = 'Error';
+        resultDisplayed = true;
+      }
+    }
+
+    // Initial render
+    updateDisplay();
+  </script>
+</body>
+</html>
